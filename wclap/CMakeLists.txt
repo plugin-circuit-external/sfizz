@@ -20,7 +20,8 @@ set(SAMPLERATE_LIBRARY "" CACHE FILEPATH "" FORCE)
 add_compile_options(${CIRCUIT_FORGE_COMPILE_OPTIONS})
 if(NOT EMSCRIPTEN)
     add_compile_options(-pthread)
-    add_compile_definitions(_WASI_EMULATED_SIGNAL _WASI_EMULATED_MMAN _WASI_EMULATED_PROCESS_CLOCKS)
+    add_compile_definitions(_WASI_EMULATED_SIGNAL _WASI_EMULATED_MMAN _WASI_EMULATED_PROCESS_CLOCKS
+        ABSL_FORCE_THREAD_IDENTITY_MODE=2) # WASI has no signals to mask
 endif()
 add_subdirectory("${ROOT}/library" library EXCLUDE_FROM_ALL)
 

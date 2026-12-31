@@ -658,33 +658,7 @@ void sfz::FilePool::waitForBackgroundLoading() noexcept
 
 void sfz::FilePool::raiseCurrentThreadPriority() noexcept
 {
-#if defined(_WIN32)
-    HANDLE thread = GetCurrentThread();
-    const int priority = THREAD_PRIORITY_ABOVE_NORMAL; /*THREAD_PRIORITY_HIGHEST*/
-    if (!SetThreadPriority(thread, priority)) {
-        std::system_error error(GetLastError(), std::system_category());
-        DBG("[sfizz] Cannot set current thread priority: " << error.what());
-    }
-#else
-    pthread_t thread = pthread_self();
-    int policy;
-    sched_param param;
-
-    if (pthread_getschedparam(thread, &policy, &param) != 0) {
-        DBG("[sfizz] Cannot get current thread scheduling parameters");
-        return;
-    }
-
-    policy = SCHED_RR;
-    const int minprio = sched_get_priority_min(policy);
-    const int maxprio = sched_get_priority_max(policy);
-    param.sched_priority = minprio + config::backgroundLoaderPthreadPriority * (maxprio - minprio) / 100;
-
-    if (pthread_setschedparam(thread, policy, &param) != 0) {
-        DBG("[sfizz] Cannot set current thread scheduling parameters");
-        return;
-    }
-#endif
+    // WebAssembly has no thread priorities
 }
 
 void sfz::FilePool::setRamLoading(bool loadInRam) noexcept
