@@ -18,3 +18,8 @@ std::string getCurrentProcessName();
 #if !defined(_WIN32) && !defined(__APPLE__)
 bool isZenityAvailable();
 #endif
+
+#if defined(__EMSCRIPTEN__)
+/// "folder", "files" or "scala": what is chosen or dropped goes to the processor
+void chooseFilesInPage(const char* what);
+#endif

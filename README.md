@@ -4,6 +4,8 @@
 [![build obs]](https://build.opensuse.org/package/show/home:sfztools:sfizz:develop/sfizz)
 [![Discord Badge Image]](https://discord.gg/3ArE9Mw)
 
+This branch is a WCLAP port and not an official build: see [wclap/NOTES.md](wclap/NOTES.md).
+
 AU, LV2, Pure Data and VST3 plugins using the [sfizz](https://github.com/sfztools/sfizz/) library.<br/>
 Please check [our website] for more details, or [our wiki] for further information.
 

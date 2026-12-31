@@ -1311,10 +1311,15 @@ void Editor::Impl::createFrameContents()
         });
 
     if (SActionMenu* menu = fileOperationsMenu_) {
+#if defined(__EMSCRIPTEN__)
+        menu->addEntry("Open folder", kTagOpenSfzFolder);
+        menu->addEntry("Open files or ZIP", kTagLoadSfzFile);
+#else
         menu->addEntry("Load file", kTagLoadSfzFile);
         menu->addEntry("Edit file", kTagEditSfzFile);
         menu->addEntry("Create new file", kTagCreateNewSfzFile);
         menu->addEntry("Open SFZ folder", kTagOpenSfzFolder);
+#endif
     }
 
     static const std::array<const char*, 11> sampleQualityLabels {{
@@ -1434,6 +1439,10 @@ void Editor::Impl::createFrameContents()
 
 void Editor::Impl::chooseSfzFile()
 {
+#if defined(__EMSCRIPTEN__)
+    chooseFilesInPage("files");
+    return;
+#endif
     SharedPointer<CNewFileSelector> fs = owned(CNewFileSelector::create(frame_));
 
     fs->setTitle("Load SFZ file");
@@ -1520,7 +1529,15 @@ void Editor::Impl::changeToNextSfzFile(long offset)
         return;
 
     const fs::path filePath = fs::u8path(currentSfzFile_);
+#if defined(__EMSCRIPTEN__)
+    // all SFZ files that were opened with this one: /sfz/<checksum>/...
+    fs::path dirPath;
+    for (const fs::path& part : filePath)
+        if (std::distance(dirPath.begin(), dirPath.end()) < 3)
+            dirPath /= part;
+#else
     const fs::path dirPath = filePath.parent_path();
+#endif
 
     // extract file names of regular files from the sfz directory
     std::vector<fs::path> fileNames;
@@ -1544,7 +1561,7 @@ void Editor::Impl::changeToNextSfzFile(long offset)
 
     // find our current position in the file name list
     size_t currentIndex = 0;
-    const fs::path currentFileName = filePath.filename();
+    const fs::path currentFileName = filePath.lexically_relative(dirPath);
 
     while (currentIndex + 1 < size && fileNames[currentIndex] < currentFileName)
         ++currentIndex;
@@ -1566,6 +1583,10 @@ void Editor::Impl::changeToNextSfzFile(long offset)
 
 void Editor::Impl::chooseScalaFile()
 {
+#if defined(__EMSCRIPTEN__)
+    chooseFilesInPage("scala");
+    return;
+#endif
     SharedPointer<CNewFileSelector> fs = owned(CNewFileSelector::create(frame_));
 
     fs->setTitle("Load Scala file");
@@ -1595,6 +1616,10 @@ void Editor::Impl::changeScalaFile(const std::string& filePath)
 
 void Editor::Impl::chooseUserFilesDir()
 {
+#if defined(__EMSCRIPTEN__)
+    chooseFilesInPage("folder");
+    return;
+#endif
     SharedPointer<CNewFileSelector> fs = owned(
         CNewFileSelector::create(frame_, CNewFileSelector::kSelectDirectory));
 
@@ -1635,14 +1660,19 @@ std::string Editor::Impl::getFileChooserInitialDir(const std::string& previousFi
 bool Editor::Impl::scanDirectoryFiles(const fs::path& dirPath, std::function<bool(const fs::path&)> filter, std::vector<fs::path>& fileNames)
 {
     std::error_code ec;
-    fs::directory_iterator it { dirPath, ec };
+#if defined(__EMSCRIPTEN__)
+    using Iterator = fs::recursive_directory_iterator;
+#else
+    using Iterator = fs::directory_iterator;
+#endif
+    Iterator it { dirPath, ec };
 
     if (ec)
         return false;
 
     fileNames.clear();
 
-    while (!ec && it != fs::directory_iterator()) {
+    while (!ec && it != Iterator()) {
         const fs::directory_entry& ent = *it;
 
         std::error_code fileEc;
@@ -1651,7 +1681,7 @@ bool Editor::Impl::scanDirectoryFiles(const fs::path& dirPath, std::function<boo
             continue;
 
         if (status.type() == fs::file_type::regular) {
-            fs::path fileName = ent.path().filename();
+            fs::path fileName = ent.path().lexically_relative(dirPath);
             if (!filter || filter(fileName))
                 fileNames.push_back(std::move(fileName));
         }
@@ -2129,6 +2159,10 @@ void Editor::Impl::valueChanged(CControl* ctl)
         if (value != 1)
             break;
 
+#if defined(__EMSCRIPTEN__)
+        Call::later([this]() { chooseUserFilesDir(); });
+        break;
+#endif
         if (!userFilesDir_.empty())
             openDirectoryInExplorer(userFilesDir_.c_str());
         else if (!fallbackFilesDir_.empty())

@@ -789,45 +789,8 @@ void SfizzVstProcessor::doBackgroundWork()
             break;
         }
 
-        const char* id = nullptr;
-        RTMessagePtr msg;
-
-        if (isNotified) {
-            msg = readWorkerMessage();
-            if (!msg) {
-                fprintf(stderr, "[Sfizz] message synchronization error in worker\n");
-                std::abort();
-            }
-            id = msg->type;
-        }
-
-        if (id == kMsgIdSetNumVoices) {
-            int32 value = *msg->payload<int32>();
-            std::lock_guard<SpinMutex> lock(_processMutex);
-            _synth->setNumVoices(value);
-        }
-        else if (id == kMsgIdSetOversampling) {
-            int32 value = *msg->payload<int32>();
-            std::lock_guard<SpinMutex> lock(_processMutex);
-            _synth->setOversamplingFactor(1 << value);
-        }
-        else if (id == kMsgIdSetPreloadSize) {
-            int32 value = *msg->payload<int32>();
-            std::lock_guard<SpinMutex> lock(_processMutex);
-            _synth->setPreloadSize(value);
-        }
-        else if (id == kMsgIdReceiveOSC) {
-            IPtr<OSCUpdate> update = Steinberg::owned(
-                new OSCUpdate(msg->payload<uint8>(), msg->size));
-            _queuedMessages->enqueue(update);
-            _queuedMessages->deferUpdate();
-        }
-        else if (id == kMsgIdNoteEvents) {
-            IPtr<NoteUpdate> update = Steinberg::owned(
-                new NoteUpdate(msg->payload<NoteUpdate::Item>(), msg->size / sizeof(NoteUpdate::Item)));
-            _queuedMessages->enqueue(update);
-            _queuedMessages->deferUpdate();
-        }
+        if (isNotified)
+            doWorkerMessage();
 
         Clock::time_point currentTime = Clock::now();
         if (!haveDoneIdleWork || currentTime - lastIdleWorkTime > kBackgroundIdleInterval) {
@@ -836,6 +799,53 @@ void SfizzVstProcessor::doBackgroundWork()
             lastIdleWorkTime = currentTime;
         }
     }
+}
+
+void SfizzVstProcessor::doWorkerMessage()
+{
+    RTMessagePtr msg = readWorkerMessage();
+    if (!msg) {
+        fprintf(stderr, "[Sfizz] message synchronization error in worker\n");
+        std::abort();
+    }
+    const char* id = msg->type;
+
+    if (id == kMsgIdSetNumVoices) {
+        int32 value = *msg->payload<int32>();
+        std::lock_guard<SpinMutex> lock(_processMutex);
+        _synth->setNumVoices(value);
+    }
+    else if (id == kMsgIdSetOversampling) {
+        int32 value = *msg->payload<int32>();
+        std::lock_guard<SpinMutex> lock(_processMutex);
+        _synth->setOversamplingFactor(1 << value);
+    }
+    else if (id == kMsgIdSetPreloadSize) {
+        int32 value = *msg->payload<int32>();
+        std::lock_guard<SpinMutex> lock(_processMutex);
+        _synth->setPreloadSize(value);
+    }
+    else if (id == kMsgIdReceiveOSC) {
+        IPtr<OSCUpdate> update = Steinberg::owned(
+            new OSCUpdate(msg->payload<uint8>(), msg->size));
+        _queuedMessages->enqueue(update);
+        _queuedMessages->deferUpdate();
+    }
+    else if (id == kMsgIdNoteEvents) {
+        IPtr<NoteUpdate> update = Steinberg::owned(
+            new NoteUpdate(msg->payload<NoteUpdate::Item>(), msg->size / sizeof(NoteUpdate::Item)));
+        _queuedMessages->enqueue(update);
+        _queuedMessages->deferUpdate();
+    }
+}
+
+void SfizzVstProcessor::workWithoutThread()
+{
+    if (!_workRunning || _worker.joinable())
+        return;
+    while (_semaToWorker.try_wait())
+        doWorkerMessage();
+    doBackgroundIdle(1);
 }
 
 void SfizzVstProcessor::doBackgroundIdle(size_t idleCounter)
@@ -867,7 +877,11 @@ void SfizzVstProcessor::startBackgroundWork()
         return;
 
     _workRunning = true;
-    _worker = std::thread([this]() { doBackgroundWork(); });
+    try {
+        _worker = std::thread([this]() { doBackgroundWork(); });
+    } catch (const std::system_error&) {
+        // the host has no threads: workWithoutThread()
+    }
 }
 
 void SfizzVstProcessor::stopBackgroundWork()
@@ -876,8 +890,10 @@ void SfizzVstProcessor::stopBackgroundWork()
         return;
 
     _workRunning = false;
-    _semaToWorker.post();
-    _worker.join();
+    if (_worker.joinable()) {
+        _semaToWorker.post();
+        _worker.join();
+    }
 
     while (_semaToWorker.try_wait()) {
         if (!discardWorkerMessage()) {

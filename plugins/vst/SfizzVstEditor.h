@@ -13,7 +13,7 @@
 #include <mutex>
 #include <set>
 class Editor;
-#if !defined(__APPLE__) && !defined(_WIN32)
+#if !defined(__APPLE__) && !defined(_WIN32) && !defined(__EMSCRIPTEN__)
 namespace VSTGUI { class RunLoop; }
 #endif
 
@@ -65,7 +65,7 @@ private:
 
     std::unique_ptr<Editor> editor_;
 
-#if !defined(__APPLE__) && !defined(_WIN32)
+#if !defined(__APPLE__) && !defined(_WIN32) && !defined(__EMSCRIPTEN__)
     SharedPointer<RunLoop> _runLoop;
 #endif
 

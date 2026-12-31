@@ -56,6 +56,8 @@ public:
 
     // --- Sfizz stuff here below ---
 protected:
+    // what the worker does, on the main thread if there are no threads
+    void workWithoutThread();
     RMSFollower _rmsFollower {};
     bool _multi { false };
 private:
@@ -118,6 +120,7 @@ private:
 
     // worker
     void doBackgroundWork();
+    void doWorkerMessage();
     void doBackgroundIdle(size_t idleCounter);
     void startBackgroundWork();
     void stopBackgroundWork();

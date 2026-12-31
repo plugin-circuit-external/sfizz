@@ -1,0 +1,56 @@
+title = "sfizz"
+description = "Sampler that plays SFZ instruments"
+authors = ["Paul Ferrand", "Andrea Zanellato", "Alexander Mitchell", "Michael Willis", "Jean-Pierre Cimalando", "Tobiasz Karoń", "Kinwie", "Atsushi Eno", "Dominique Würtz"]
+license = "BSD-2-Clause"
+notice = "It is not an official build."
+homepage = "https://sfz.tools/sfizz/"
+
+[upstream]
+repository = "https://github.com/sfztools/sfizz-ui"
+commit = "6ef7b89b6e5aa914593c7f3ca19b859915c30337"
+changes = "Built for WebAssembly since 2026-12-31: editor and engine separated, instruments are opened as a folder, files or a ZIP and kept in the session, samples have a memory limit, editing files in another program removed."
+
+[[component]]
+name = "Roboto"
+kind = "font"
+license = "Apache-2.0"
+url = "https://github.com/googlefonts/roboto-2"
+revision = "2.137"
+copyright = ["Copyright 2011 Google Inc. All Rights Reserved."]
+paths = ["plugins/editor/resources/Fonts/Roboto-Regular.ttf"]
+notice = ["kit:licenses/Apache-2.0.txt"]
+
+[[component]]
+name = "Fluent UI System Icons"
+kind = "font"
+license = "MIT"
+url = "https://github.com/microsoft/fluentui-system-icons"
+copyright = ["Copyright (c) 2020 Microsoft Corporation"]
+paths = ["plugins/editor/resources/Fonts/sfizz-fluentui-system-r20.ttf", "plugins/editor/resources/Fonts/sfizz-fluentui-system-f20.ttf"]
+notice = ["wclap/licenses/fluentui-system-icons.txt"]
+note = "made into fonts by the sfizz contributors"
+
+[[component]]
+name = "sfizz misc icons, some from Simple Icons"
+kind = "font"
+license = "CC0-1.0"
+url = "https://github.com/sfztools/sfizz-ui/tree/1.2.3/scripts/misc-icons"
+paths = ["plugins/editor/resources/Fonts/sfizz-misc-icons.ttf"]
+notice = ["scripts/misc-icons/LICENSE.md"]
+
+[[component]]
+name = "ThreadPool"
+license = "Zlib"
+url = "https://github.com/progschj/ThreadPool"
+copyright = ["Copyright (c) 2012 Jakob Progsch, Václav Zeman"]
+paths = ["library/external/threadpool"]
+notice = ["wclap/licenses/ThreadPool.txt"]
+
+[[component]]
+name = "Faust filters"
+license = "BSD-2-Clause AND MIT-STK"
+url = "https://github.com/sfztools/sfizz"
+copyright = ["Copyright (C) 2019-2020 GRAME, Centre National de Creation Musicale", "Jean Pierre Cimalando", "Eric Tarr"]
+paths = ["library/src/sfizz/gen/filters"]
+notice = ["wclap/licenses/faust-filters.txt"]
+note = "generated code, which GRAME's exception to the LGPL lets sfizz license itself"

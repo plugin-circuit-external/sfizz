@@ -14,7 +14,7 @@
 #include "plugin/InstrumentDescription.h"
 #include "pluginterfaces/vst/ivsthostapplication.h"
 #include "IdleUpdateHandler.h"
-#if !defined(__APPLE__) && !defined(_WIN32)
+#if !defined(__APPLE__) && !defined(_WIN32) && !defined(__EMSCRIPTEN__)
 #include "X11RunLoop.h"
 #endif
 #include "base/source/fstring.h"
@@ -52,7 +52,7 @@ bool PLUGIN_API SfizzVstEditor::open(void* parent, const VSTGUI::PlatformType& p
 
     IPlatformFrameConfig* config = nullptr;
 
-#if !defined(__APPLE__) && !defined(_WIN32)
+#if !defined(__APPLE__) && !defined(_WIN32) && !defined(__EMSCRIPTEN__)
     X11::FrameConfig x11config;
     if (!_runLoop)
         _runLoop = new RunLoop(plugFrame);
@@ -129,7 +129,7 @@ void PLUGIN_API SfizzVstEditor::close()
             frame->forget();
         else {
             frame->close();
-#if !defined(__APPLE__) && !defined(_WIN32)
+#if !defined(__APPLE__) && !defined(_WIN32) && !defined(__EMSCRIPTEN__)
             // if vstgui is done using the runloop, destroy it
             if (!RunLoop::get())
                 _runLoop = nullptr;
@@ -157,7 +157,7 @@ CMessageResult SfizzVstEditor::notify(CBaseObject* sender, const char* message)
     if (result != kMessageNotified)
         return result;
 
-#if !defined(__APPLE__) && !defined(_WIN32)
+#if !defined(__APPLE__) && !defined(_WIN32) && !defined(__EMSCRIPTEN__)
     if (message == CVSTGUITimer::kMsgTimer) {
         SharedPointer<VSTGUI::RunLoop> runLoop = RunLoop::get();
         if (runLoop) {

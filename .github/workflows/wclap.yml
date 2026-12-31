@@ -1,0 +1,22 @@
+name: WebCLAP
+
+on:
+  push:
+    branches: [wclap]
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Release the bundle if it passes
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  wclap:
+    uses: plugin-circuit-external/circuit-forge/.github/workflows/port.yml@main
+    with:
+      name: sfizz
+      submodules: library library//external/abseil-cpp library//external/filesystem library//external/simde library//external/st_audiofile/thirdparty/dr_libs library//external/st_audiofile/thirdparty/libaiff library//external/st_audiofile/thirdparty/wavpack
+      release: ${{ inputs.release == true }}

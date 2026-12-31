@@ -5,6 +5,7 @@
 // If not, contact the sfizz maintainers at https://github.com/sfztools/sfizz
 
 #include "SfizzVstState.h"
+#include "SfizzVstParameters.h"
 #include "plugin/NativeHelpers.h"
 #include <sfizz.h>
 #include <mutex>
@@ -110,6 +111,27 @@ tresult SfizzVstState::load(IBStream* state)
         }
         controllers.resize(size);
         controllers.shrink_to_fit();
+    }
+
+    // a damaged file can hold any numbers
+    auto limit = [](auto& value, Vst::ParamID id) {
+        const SfizzRange range = SfizzRange::getForParameter(id);
+        value = value >= range.min ? value <= range.max ? value : range.max : range.min;
+    };
+    limit(volume, kPidVolume);
+    limit(numVoices, kPidNumVoices);
+    limit(oversamplingLog2, kPidOversampling);
+    limit(preloadSize, kPidPreloadSize);
+    limit(scalaRootKey, kPidScalaRootKey);
+    limit(tuningFrequency, kPidTuningFrequency);
+    limit(stretchedTuning, kPidStretchedTuning);
+    limit(sampleQuality, kPidSampleQuality);
+    limit(oscillatorQuality, kPidOscillatorQuality);
+    limit(freewheelingSampleQuality, kPidFreewheelingSampleQuality);
+    limit(freewheelingOscillatorQuality, kPidFreewheelingOscillatorQuality);
+    for (absl::optional<float>& value : controllers) {
+        if (value)
+            limit(*value, kPidCC0);
     }
 
     return kResultTrue;
