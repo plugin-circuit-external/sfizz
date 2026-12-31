@@ -447,8 +447,7 @@ public:
     std::function<void(uint32_t)> BeginEditFunction;
     std::function<void(uint32_t)> EndEditFunction;
 
-protected:
-    void recalculateSubViews() override;
+    void setContainerSize(const CRect& size, bool keepVisibleArea = false) override;
 
 private:
     void updateLayout();

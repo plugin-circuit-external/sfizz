@@ -1085,9 +1085,9 @@ void SControlsPanel::setKnobFontColor(CColor color)
     syncAllSlotStyles();
 }
 
-void SControlsPanel::recalculateSubViews()
+void SControlsPanel::setContainerSize(const CRect& size, bool keepVisibleArea)
 {
-    CScrollView::recalculateSubViews();
+    CScrollView::setContainerSize(size, keepVisibleArea);
 
     // maybe the operation just created the scroll bar
     if (CScrollbar* vsb = getVerticalScrollbar()) {
