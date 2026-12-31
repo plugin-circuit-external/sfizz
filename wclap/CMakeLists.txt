@@ -27,6 +27,8 @@ add_subdirectory("${ROOT}/library" library EXCLUDE_FROM_ALL)
 
 target_include_directories(sfizz_cpuid BEFORE PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/library")
 
+target_compile_options(sfizz_atomic_queue INTERFACE "$<$<COMPILE_LANGUAGE:CXX>:SHELL:-include ${CMAKE_CURRENT_SOURCE_DIR}/library/atomic_queue/defs.h>")
+
 # library is a submodule: the one file with changes is here
 get_target_property(sources sfizz_internal SOURCES)
 list(FILTER sources EXCLUDE REGEX "sfizz/FilePool\\.cpp$")
