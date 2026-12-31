@@ -29,6 +29,18 @@ target_include_directories(sfizz_cpuid BEFORE PRIVATE "${CMAKE_CURRENT_SOURCE_DI
 
 target_compile_options(sfizz_atomic_queue INTERFACE "$<$<COMPILE_LANGUAGE:CXX>:SHELL:-include ${CMAKE_CURRENT_SOURCE_DIR}/library/atomic_queue/defs.h>")
 
+target_compile_options(sfizz_atomic_queue INTERFACE $<$<COMPILE_LANGUAGE:CXX>:-Wno-missing-template-arg-list-after-template-kw>)
+
+target_compile_definitions(sfizz_internal PRIVATE FE_TOWARDZERO=FE_TONEAREST) # WebAssembly only rounds to nearest, which is all that sfizz uses
+foreach(target sfizz_parser sfizz_messaging sfizz_internal) # its assertions would write from the audio thread and end the host
+    get_target_property(definitions ${target} COMPILE_DEFINITIONS)
+    list(FILTER definitions EXCLUDE REGEX "SFIZZ_ENABLE_RELEASE")
+    set_target_properties(${target} PROPERTIES COMPILE_DEFINITIONS "${definitions}")
+    get_target_property(definitions ${target} INTERFACE_COMPILE_DEFINITIONS)
+    list(FILTER definitions EXCLUDE REGEX "SFIZZ_ENABLE_RELEASE")
+    set_target_properties(${target} PROPERTIES INTERFACE_COMPILE_DEFINITIONS "${definitions}")
+endforeach()
+
 # library is a submodule: the one file with changes is here
 get_target_property(sources sfizz_internal SOURCES)
 list(FILTER sources EXCLUDE REGEX "sfizz/FilePool\\.cpp$")
