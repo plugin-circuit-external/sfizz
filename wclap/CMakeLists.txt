@@ -9,7 +9,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # The original's library with its own CMake files
 set(CMAKE_CXX_STANDARD 17 CACHE STRING "" FORCE)
-foreach(option ENABLE_LTO SFIZZ_JACK SFIZZ_RENDER SFIZZ_SHARED SFIZZ_USE_SNDFILE SFIZZ_GIT_SUBMODULE_CHECK)
+foreach(option ENABLE_LTO WAVPACK_ENABLE_THREADS WAVPACK_ENABLE_ASM SFIZZ_JACK SFIZZ_RENDER SFIZZ_SHARED SFIZZ_USE_SNDFILE SFIZZ_GIT_SUBMODULE_CHECK)
     set(${option} OFF CACHE BOOL "" FORCE)
 endforeach()
 foreach(package OpenMP PkgConfig Qt5) # for its tools: a build must not depend on what the machine has
