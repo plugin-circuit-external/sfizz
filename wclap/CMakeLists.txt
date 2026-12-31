@@ -25,6 +25,8 @@ if(NOT EMSCRIPTEN)
 endif()
 add_subdirectory("${ROOT}/library" library EXCLUDE_FROM_ALL)
 
+target_include_directories(sfizz_cpuid BEFORE PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/library")
+
 # library is a submodule: the one file with changes is here
 get_target_property(sources sfizz_internal SOURCES)
 list(FILTER sources EXCLUDE REGEX "sfizz/FilePool\\.cpp$")
