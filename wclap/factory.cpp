@@ -12,6 +12,8 @@
 #include "VstPluginDefs.h"
 #include "plugin/InstrumentDescription.h"
 #include "base/source/updatehandler.h"
+#include <absl/strings/match.h>
+#include <ghc/fs_std.hpp>
 #include "public.sdk/source/common/memorystream.h"
 #include "public.sdk/source/main/pluginfactory.h"
 
@@ -83,7 +85,7 @@ public:
     template <typename Fill>
     void tell (const char* id, Fill&& fill)
     {
-        const auto message = owned (allocateMessage());
+        const auto message = Steinberg::owned (allocateMessage());
         if (message == nullptr)
             return;
         message->setMessageID (id);
@@ -142,7 +144,7 @@ namespace
 [[maybe_unused]] const bool hasHome = [] // of the module's own file system: the original asks for it
 {
     std::error_code error;
-    std::filesystem::create_directories ("/home/Documents", error);
+    fs::create_directories ("/home/Documents", error);
     return setenv ("HOME", "/home", 1) == 0;
 }();
 
@@ -251,7 +253,7 @@ public:
 private:
     void load (const char* id, const std::string& path)
     {
-        const auto message = owned (this->allocateMessage());
+        const auto message = Steinberg::owned (this->allocateMessage());
         if (message == nullptr)
             return;
         message->setMessageID (id);
@@ -283,7 +285,7 @@ private:
 
         const auto& report = wclap_limits::report();
         std::error_code error;
-        if (! state.sfzFile.empty() && ! std::filesystem::exists (state.sfzFile, error))
+        if (! state.sfzFile.empty() && ! fs::exists (state.sfzFile, error))
             say (fs::path (state.sfzFile).filename().string() + " isn't here. Open the folder it is in.");
         else if (report.tooLarge > 0)
             say (std::to_string (report.tooLarge) + " samples were left out: there is no memory for them.");
@@ -300,7 +302,7 @@ private:
     template <typename Fill>
     void tell (const char* id, Fill&& fill)
     {
-        const auto message = owned (this->allocateMessage());
+        const auto message = Steinberg::owned (this->allocateMessage());
         if (message == nullptr)
             return;
         message->setMessageID (id);
