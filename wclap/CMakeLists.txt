@@ -31,7 +31,7 @@ target_compile_options(sfizz_atomic_queue INTERFACE "$<$<COMPILE_LANGUAGE:CXX>:S
 
 target_compile_options(sfizz_atomic_queue INTERFACE $<$<COMPILE_LANGUAGE:CXX>:-Wno-missing-template-arg-list-after-template-kw>)
 
-target_compile_definitions(sfizz_internal PRIVATE FE_TOWARDZERO=FE_TONEAREST) # WebAssembly only rounds to nearest, which is all that sfizz uses
+target_compile_definitions(sfizz_internal PRIVATE FE_TOWARDZERO=0xc00) # WebAssembly only rounds to nearest, which is all that sfizz uses
 foreach(target sfizz_parser sfizz_messaging sfizz_internal) # its assertions would write from the audio thread and end the host
     get_target_property(definitions ${target} COMPILE_DEFINITIONS)
     list(FILTER definitions EXCLUDE REGEX "SFIZZ_ENABLE_RELEASE")
