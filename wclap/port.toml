@@ -54,3 +54,35 @@ copyright = ["Copyright (C) 2019-2020 GRAME, Centre National de Creation Musical
 paths = ["library/src/sfizz/gen/filters"]
 notice = ["wclap/licenses/faust-filters.txt"]
 note = "generated code, which GRAME's exception to the LGPL lets sfizz license itself"
+
+[[component]]
+name = "Cephes"
+license = "BSD-3-Clause"
+url = "https://www.netlib.org/cephes/"
+copyright = ["Copyright (c) 2013, Julien Cornebise", "Stephen L. Moshier"]
+paths = ["library/external/cephes"]
+notice = ["wclap/licenses/cephes.txt"]
+
+[[component]]
+name = "libaiff"
+license = "MIT"
+url = "https://aifftools.sourceforge.net/libaiff/"
+copyright = ["Copyright (c) 2005, 2006, 2007, 2008 Marco Trillo"]
+paths = ["library/external/st_audiofile/thirdparty/libaiff"]
+notice = ["library/external/st_audiofile/thirdparty/libaiff/LICENSE"]
+
+[[component]]
+name = "HIIR"
+license = "WTFPL"
+url = "https://ldesoras.fr/prod.html"
+copyright = ["Laurent de Soras"]
+paths = ["library/src/external/hiir"]
+notice = ["library/src/external/hiir/license.txt"]
+
+[[component]]
+name = "pugixml"
+license = "MIT"
+url = "https://pugixml.org"
+copyright = ["Copyright (c) 2006-2022 Arseny Kapoulkine"]
+paths = ["library/src/external/pugixml"]
+notice = ["library/src/external/pugixml/LICENSE.md"]
